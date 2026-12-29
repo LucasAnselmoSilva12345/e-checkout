@@ -1,6 +1,6 @@
 import crc16 from 'crc/crc16xmodem';
 
-type generatePayloadPIXProps = {
+type GeneratePayloadPIXProps = {
   pixKey: string;
   nome: string;
   cidade: string;
@@ -8,28 +8,55 @@ type generatePayloadPIXProps = {
   mensagem?: string;
 };
 
+/** Remove acentos e caracteres fora do ASCII imprimível (exigência do EMV). */
+function sanitize(value: string, maxLength: number) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\x20-\x7E]/g, '')
+    .trim()
+    .slice(0, maxLength);
+}
+
+/** Campo EMV TLV: id (2) + tamanho (2) + valor. */
+function field(id: string, value: string) {
+  if (value.length > 99) {
+    throw new Error(`Campo PIX ${id} excede 99 caracteres`);
+  }
+  return `${id}${String(value.length).padStart(2, '0')}${value}`;
+}
+
 export function generatePayloadPIX({
   pixKey,
   nome,
   cidade,
   valor,
   mensagem,
-}: generatePayloadPIXProps) {
-  const formatValue = valor.toFixed(2);
+}: GeneratePayloadPIXProps) {
+  if (!pixKey) throw new Error('Chave PIX não configurada');
+  if (!Number.isFinite(valor) || valor <= 0) {
+    throw new Error('Valor PIX inválido');
+  }
+
+  const merchantAccount = field(
+    '26',
+    field('00', 'BR.GOV.BCB.PIX') + field('01', sanitize(pixKey, 77)),
+  );
+
+  const additionalData = mensagem
+    ? field('62', field('05', sanitize(mensagem, 25) || '***'))
+    : field('62', field('05', '***'));
 
   const payloadSemCRC =
-    '000201' +
-    '26580014BR.GOV.BCB.PIX' +
-    `01${String(pixKey.length).padStart(2, '0')}${pixKey}` +
-    '52040000' +
-    '5303986' +
-    `540${String(formatValue.length).padStart(2, '0')}${formatValue}` +
-    '5802BR' +
-    `59${String(nome.length).padStart(2, '0')}${nome}` +
-    `60${String(cidade.length).padStart(2, '0')}${cidade}` +
-    (mensagem
-      ? `62${String(mensagem.length + 4).padStart(2, '0')}05${mensagem}`
-      : '') +
+    field('00', '01') +
+    merchantAccount +
+    field('52', '0000') +
+    field('53', '986') +
+    field('54', valor.toFixed(2)) +
+    field('58', 'BR') +
+    field('59', sanitize(nome, 25)) +
+    field('60', sanitize(cidade, 15).toUpperCase()) +
+    additionalData +
     '6304';
 
   const crc = crc16(payloadSemCRC).toString(16).toUpperCase().padStart(4, '0');

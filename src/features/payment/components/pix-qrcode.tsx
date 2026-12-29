@@ -3,6 +3,7 @@
 import { Check, Copy } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import { siteConfig } from '@/shared/config/site';
 import { formatCurrency } from '@/shared/lib/formatters';
 import { Button } from '@/shared/ui/button';
 import { generatePayloadPIX } from '../lib/pix-payload';
@@ -19,20 +20,24 @@ export default function PIXQRCode({ value }: PIXQRCodeProps) {
   useEffect(() => {
     let cancelled = false;
     const payload = generatePayloadPIX({
-      pixKey: 'lucasanselmodasilva02@gmail.com',
-      nome: 'Lucas Anselmo',
-      cidade: 'SALTO',
+      pixKey: siteConfig.pix.key,
+      nome: siteConfig.pix.name,
+      cidade: siteConfig.pix.city,
       valor: value,
       mensagem: 'Pedido feito via site',
     });
     setPixPayload(payload);
 
     // Import sob demanda: a lib de QR Code só é baixada nesta tela.
-    import('qrcode').then(({ default: QRCode }) =>
-      QRCode.toDataURL(payload, { width: 440, margin: 1 }).then((url) => {
-        if (!cancelled) setQrCodeUrl(url);
-      }),
-    );
+    import('qrcode')
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(payload, { width: 440, margin: 1 }).then((url) => {
+          if (!cancelled) setQrCodeUrl(url);
+        }),
+      )
+      .catch(() => {
+        if (!cancelled) setQrCodeUrl(null);
+      });
 
     return () => {
       cancelled = true;

@@ -12,14 +12,15 @@ import { Button } from '@/shared/ui/button';
 import { FormField, fieldA11y } from '@/shared/ui/form-field';
 import { Input } from '@/shared/ui/input';
 
-const PASSWORD_HINT = '8 a 16 caracteres, com maiúscula, número e ! ? ou #';
+const PASSWORD_HINT =
+  'Mínimo de 8 caracteres, com maiúscula, número e ! ? ou #';
 
 const loginSchema = z.object({
   email: z.email('Informe um e-mail válido'),
   password: z
     .string()
     .min(8, 'A senha deve ter no mínimo 8 caracteres')
-    .max(16, 'A senha deve ter no máximo 16 caracteres')
+    .max(128, 'A senha deve ter no máximo 128 caracteres')
     .regex(/[A-Z]/, 'A senha deve conter pelo menos uma letra maiúscula')
     .regex(/\d/, 'A senha deve conter pelo menos um número')
     .regex(/[!?#]/, 'A senha deve conter pelo menos um dos caracteres: ! ? #'),
@@ -73,17 +74,13 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Tipo de acesso"
-          className="grid grid-cols-2 rounded-lg bg-muted p-1"
-        >
+        <fieldset className="m-0 grid min-w-0 grid-cols-2 rounded-lg border-0 bg-muted p-1">
+          <legend className="sr-only">Tipo de acesso</legend>
           {(['login', 'signup'] as const).map((value) => (
             <button
               key={value}
               type="button"
-              role="tab"
-              aria-selected={mode === value}
+              aria-pressed={mode === value}
               onClick={() => setMode(value)}
               className={cn(
                 'h-9 rounded-md text-sm font-medium transition-colors',
@@ -95,7 +92,7 @@ export default function LoginPage() {
               {value === 'login' ? 'Entrar' : 'Criar conta'}
             </button>
           ))}
-        </div>
+        </fieldset>
 
         <form
           noValidate

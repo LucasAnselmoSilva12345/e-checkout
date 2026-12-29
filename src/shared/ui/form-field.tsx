@@ -33,7 +33,7 @@ function FormField({
       <Label htmlFor={id} className="text-sm font-medium text-foreground">
         {label}
         {optional && (
-          <span className="font-normal text-muted-foreground">(opcional)</span>
+          <span className="font-normal text-muted-foreground"> (opcional)</span>
         )}
       </Label>
       {children}

@@ -14,5 +14,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     }
   }, [user, router]);
 
+  if (!user) return null;
+
   return <>{children}</>;
 }

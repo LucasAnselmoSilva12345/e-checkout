@@ -21,7 +21,18 @@ export const authService = {
   },
 
   getCurrentUser(): User | null {
-    return storage.get<User>(STORAGE_KEY);
+    // O localStorage é editável pelo usuário: descarta formatos inesperados.
+    const stored = storage.get<Partial<User>>(STORAGE_KEY);
+    if (
+      !stored ||
+      typeof stored.id !== 'string' ||
+      typeof stored.email !== 'string' ||
+      (stored.name !== undefined && typeof stored.name !== 'string')
+    ) {
+      storage.remove(STORAGE_KEY);
+      return null;
+    }
+    return { id: stored.id, email: stored.email, name: stored.name };
   },
 
   logout(): void {

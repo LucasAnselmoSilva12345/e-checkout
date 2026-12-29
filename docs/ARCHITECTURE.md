@@ -179,6 +179,19 @@ restritas aos arquivos `services/` e `data/` da feature.
 ## Limitações conhecidas
 
 - Autenticação e pagamento são simulados no cliente. Não há segurança real.
+  `ProtectedRoute` só esconde conteúdo no navegador; proteção de verdade
+  exige sessão em cookie `HttpOnly` verificada no servidor.
+
+## Segurança
+
+- Cabeçalhos em `next.config.ts`: CSP (sem nonce, para manter as páginas
+  estáticas; `connect-src` libera só a ViaCEP), HSTS, `Permissions-Policy`,
+  `X-Frame-Options`, `nosniff`, `Referrer-Policy` e COOP.
+- Dados lidos do `localStorage` são tratados como não confiáveis: o usuário é
+  validado por formato e a quantidade do carrinho é limitada a 1–99.
+- CPF é validado pelos dígitos verificadores e o cartão pelo algoritmo de Luhn.
+- O payload PIX calcula o tamanho de cada campo EMV e remove acentos. O
+  recebedor vem de `NEXT_PUBLIC_PIX_*`.
 - O estado do checkout vive em memória; recarregar a página o descarta.
 - O pedido guarda só um resumo do cartão (últimos 4 dígitos, titular,
   parcelas). Número completo e CVV existem apenas no formulário. Em produção,

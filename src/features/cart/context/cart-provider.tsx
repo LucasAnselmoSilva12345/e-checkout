@@ -8,6 +8,13 @@ import type { CartItem, CartTotals } from '../model/types';
 
 const STORAGE_KEY = 'cart';
 
+/** Limite por item: protege contra valores adulterados no localStorage. */
+const MAX_QUANTITY = 99;
+
+function clampQuantity(value: number) {
+  return Math.min(MAX_QUANTITY, Math.max(0, Math.floor(value)));
+}
+
 type StoredItem = { id: string; quantity: number };
 
 /**
@@ -18,8 +25,8 @@ function rehydrate(stored: StoredItem[]): CartItem[] {
   if (!Array.isArray(stored)) return [];
   const products = getProducts();
   return stored.flatMap((item) => {
-    const product = products.find((p) => p.id === item.id);
-    const quantity = Number(item.quantity);
+    const product = products.find((p) => p.id === item?.id);
+    const quantity = clampQuantity(Number(item?.quantity));
     return product && quantity > 0 ? [{ ...product, quantity }] : [];
   });
 }
@@ -73,7 +80,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (existing) {
         return prev.map((item) =>
           item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: clampQuantity(item.quantity + 1) }
             : item,
         );
       }
@@ -87,11 +94,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }
 
   function updateQuantity(id: string, quantity: number) {
-    if (quantity <= 0) {
+    const safeQuantity = clampQuantity(quantity);
+    if (safeQuantity <= 0) {
       return removeFromCart(id);
     }
     setCart((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, quantity } : item)),
+      prev.map((item) =>
+        item.id === id ? { ...item, quantity: safeQuantity } : item,
+      ),
     );
   }
 

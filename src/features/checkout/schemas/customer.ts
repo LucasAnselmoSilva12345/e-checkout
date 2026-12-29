@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidCpf } from '../lib/validators';
 
 export const customerSchema = z.object({
   email: z.email('Informe um e-mail válido'),
@@ -9,7 +10,8 @@ export const customerSchema = z.object({
     .regex(/^[A-Za-zÀ-ú\s]+$/, 'O nome deve conter apenas letras'),
   cpf: z
     .string()
-    .regex(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/, 'CPF inválido (000.000.000-00)'),
+    .regex(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/, 'CPF inválido (000.000.000-00)')
+    .refine(isValidCpf, 'CPF inválido'),
   phone: z
     .string()
     .regex(

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidCardNumber } from '../lib/validators';
 
 /**
  * Dados do cartão. O CPF do titular não é pedido de novo: reutilizamos o CPF
@@ -11,7 +12,8 @@ export const cardSchema = z
       .regex(
         /^\d{4}\s?\d{4}\s?\d{4}\s?\d{4}$/,
         'Número do cartão inválido (16 dígitos)',
-      ),
+      )
+      .refine(isValidCardNumber, 'Número do cartão inválido'),
     name: z.string().trim().min(3, 'Informe o nome impresso no cartão'),
     expiryMonth: z.string().regex(/^(0[1-9]|1[0-2])$/, 'Selecione o mês'),
     expiryYear: z.string().regex(/^\d{4}$/, 'Selecione o ano'),
