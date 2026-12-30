@@ -1,67 +1,51 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
-import { AuthProvider } from '@/lib/useAuth';
-
-import { CartProvider } from '@/lib/cartContext';
-import { CheckoutProvider } from '@/lib/checkoutContext';
-import { Header } from '@/components/header/header';
 import { Toaster } from 'sonner';
+import { siteConfig } from '@/shared/config/site';
+import { Footer } from '@/widgets/footer/footer';
+import { Header } from '@/widgets/header/header';
+import { Providers } from './providers';
 
+// next/font hospeda a fonte localmente (sem request ao Google em runtime) e
+// usa display: swap para não bloquear o texto.
 const inter = Inter({
   variable: '--font-inter',
   subsets: ['latin'],
+  display: 'swap',
 });
 
+const defaultTitle = `${siteConfig.name} | Sofás, Sofás-Cama e Poltronas com Frete Grátis`;
+
 export const metadata: Metadata = {
+  // Resolve URLs relativas de canonical/OG/Twitter para o domínio público.
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: 'E-Checkout | Sofás, Sofás-Cama e Poltronas com o Melhor Preço',
-    template: '%s | E-Checkout',
+    default: defaultTitle,
+    template: `%s | ${siteConfig.name}`,
   },
-  description:
-    'Compre sofás, sofás-cama e poltronas com conforto, qualidade e o melhor preço. A E-Checkout é sua loja online de estofados, com entrega rápida e promoções exclusivas.',
-  keywords: [
-    'sofá',
-    'sofá-cama',
-    'poltrona',
-    'ecommerce de sofás',
-    'loja de móveis',
-    'sofás confortáveis',
-    'promoção de sofá',
-    'E-Checkout',
-  ],
-  authors: [{ name: 'E-Checkout' }],
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
   openGraph: {
-    title: 'E-Checkout | Sofás, Sofás-Cama e Poltronas com o Melhor Preço',
-    description:
-      'Descubra conforto e estilo com os sofás, sofás-cama e poltronas da E-Checkout. Encontre ofertas exclusivas e entrega rápida em todo o Brasil.',
-    url: 'https://www.echeckout.com.br',
-    siteName: 'E-Checkout',
-    locale: 'pt_BR',
+    title: defaultTitle,
+    description: siteConfig.description,
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
     type: 'website',
-    images: [
-      {
-        url: 'https://www.echeckout.com.br/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'E-Checkout - Sofás, Sofás-Cama e Poltronas',
-      },
-    ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'E-Checkout | Sofás, Sofás-Cama e Poltronas com o Melhor Preço',
-    description:
-      'Conforto e qualidade em sofás, sofás-cama e poltronas. Aproveite as ofertas exclusivas da E-Checkout.',
-    images: ['https://www.echeckout.com.br/og-image.jpg'],
+    title: defaultTitle,
+    description: siteConfig.description,
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  alternates: {
-    canonical: 'https://www.echeckout.com.br',
-  },
+  robots: { index: true, follow: true },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#2f6b55',
+  width: 'device-width',
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -70,19 +54,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} antialiased`}>
-        <AuthProvider>
-          <CartProvider>
-            <CheckoutProvider>
-              <Header />
-              <main className="lg:max-w-[1330px] lg:my-0 lg:mx-auto px-4 lg:px-0">
-                {children}
-              </main>
-              <Toaster />
-            </CheckoutProvider>
-          </CartProvider>
-        </AuthProvider>
+    <html lang="pt-BR" suppressHydrationWarning>
+      <body
+        className={`${inter.variable} flex min-h-dvh flex-col font-sans antialiased`}
+      >
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:shadow"
+        >
+          Pular para o conteúdo
+        </a>
+        <Providers>
+          <Header />
+          <main id="conteudo" className="flex-1">
+            {children}
+          </main>
+          <Footer />
+          <Toaster position="top-center" richColors closeButton />
+        </Providers>
       </body>
     </html>
   );
